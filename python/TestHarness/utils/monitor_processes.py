@@ -53,6 +53,7 @@ def _parse_kb_fields(data: bytes) -> dict[bytes, int]:
 
 def _read_rollup(pid: int) -> dict[bytes, int]:
     """Read and parse /proc/<pid>/smaps_rollup; see _parse_kb_fields()."""
+
     with open(f"/proc/{pid}/smaps_rollup", "rb") as f:
         return _parse_kb_fields(f.read())
 
