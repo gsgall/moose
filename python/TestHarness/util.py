@@ -41,8 +41,8 @@ def runCommand(cmd, force_mpi_command=False, **kwargs):
         **kwargs,
     )
     output = p.stdout
-    if p.returncode != 0:
-        output = "ERROR: " + output
+    # if p.returncode != 0:
+    #    output = "ERROR: " + output
     return output
 
 

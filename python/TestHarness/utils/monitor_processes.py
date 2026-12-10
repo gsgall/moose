@@ -53,7 +53,6 @@ def _parse_kb_fields(data: bytes) -> dict[bytes, int]:
 
 def _read_rollup(pid: int) -> dict[bytes, int]:
     """Read and parse /proc/<pid>/smaps_rollup; see _parse_kb_fields()."""
-
     with open(f"/proc/{pid}/smaps_rollup", "rb") as f:
         return _parse_kb_fields(f.read())
 
@@ -204,6 +203,7 @@ class MemoryMonitor:
         # Initialized after the fork, as NVML state cannot be shared across one.
         # On failure, keep sampling CPU memory and report why GPU memory is not
         gpu_memory = None
+        print("Sampler Call : ")
         if track_gpu:
             try:
                 gpu_memory = NvidiaGPUMemory()
@@ -242,6 +242,13 @@ class MemoryMonitor:
                     continue
                 # Counted separately, so that a process whose CPU memory cannot be
                 # read (e.g. while exiting) still contributes its GPU memory
+                try:
+                    if p.pid != parent_pid and "-i" in p.cmdline():
+                        print(f"    pid: { p.pid }")
+                        print("         cmd: " + str(p.cmdline()))
+                        print(f"         rss: {p.memory_info().rss / 1024**2} MB")
+                except:
+                    pass
                 if (memory := get_process_memory(p)) is not None:
                     cpu_result[child] += memory
                 if (pid_gpu_memory := gpu_samples.get(pid)) is not None:
